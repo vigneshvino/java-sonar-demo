@@ -55,3 +55,43 @@ jobs:
           -Dsonar.host.url=https://sonarcloud.io
           -Dsonar.organization=${{ steps.sonar-auth.outputs.organization }}
           -Dsonar.projectKey=${{ steps.sonar-auth.outputs.project-key }}
+
+
+      - name: Check SonarQube Code Smell Threshold
+        if: github.event_name == 'pull_request'
+        env:
+          SONAR_AUTH_TOKEN: ${{ steps.sonar-auth.outputs.sonar-token }}
+          SONAR_PROJECT_KEY: ${{ steps.sonar-auth.outputs.project-key }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          MAX_NEW_CODE_SMELLS: '5'
+
+        run: |
+          echo "Checking new code smells for PR #${PR_NUMBER}"
+
+          RESPONSE=$(curl --retry 3 --retry-delay 2 \
+            --fail --silent --show-error --get \
+            "https://sonarcloud.io/api/measures/component" \
+            --header "Authorization: Bearer ${SONAR_AUTH_TOKEN}" \
+            --data-urlencode "component=${SONAR_PROJECT_KEY}" \
+            --data-urlencode "pullRequest=${PR_NUMBER}" \
+            --data-urlencode "metricKeys=new_code_smells")
+
+          COUNT=$(echo "$RESPONSE" | jq -r \
+            '.component.measures[]? |
+             select(.metric == "new_code_smells") | .value')
+
+          if ! [[ "$COUNT" =~ ^[0-9]+$ ]]; then
+            echo "::error::Unable to retrieve new_code_smells metric."
+            echo "API response: $RESPONSE"
+            exit 1
+          fi
+
+          echo "New code smells: $COUNT"
+          echo "Maximum allowed: $MAX_NEW_CODE_SMELLS"
+
+          if (( COUNT > MAX_NEW_CODE_SMELLS )); then
+            echo "::error title=Code Smell Threshold Exceeded::Found $COUNT new code smells. Maximum allowed is $MAX_NEW_CODE_SMELLS."
+            exit 1
+          fi
+
+          echo "::notice title=Code Smell Check Passed::Found $COUNT new code smells."
