@@ -1,0 +1,58 @@
+
+name: Java Maven SonarQube Analysis
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  sonarqube-analysis:
+    name: Build and SonarQube Analysis
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+
+    steps:
+      # 1. Checkout source code
+      - name: Checkout source code
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      # 2. Setup Java 17
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: '17'
+          cache: maven
+
+      # 3. Authenticate with SonarQube Cloud using OIDC
+      - name: SonarQube Cloud Authentication
+        uses: SonarSource/sonarqube-auth-action@v1
+        id: sonar-auth
+
+      # 4. Build, test and execute SonarQube analysis
+      - name: Maven Build and SonarQube Analysis
+        run: >
+          mvn -B clean verify
+          org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          -Dsonar.host.url=https://sonarcloud.io
+          -Dsonar.organization=${{ steps.sonar-auth.outputs.organization }}
+          -Dsonar.projectKey=${{ steps.sonar-auth.outputs.project-key }}
+
