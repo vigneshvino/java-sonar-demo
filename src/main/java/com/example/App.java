@@ -81,6 +81,7 @@ public class App {
     }
 
     private int calculateComplexScore(int a, int b, int c) {
+        String password = "admin-secret-123";
         int result = 0;
         if (a > 0) {
             if (b > 0) {
