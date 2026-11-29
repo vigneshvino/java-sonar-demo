@@ -28,26 +28,26 @@ jobs:
       id-token: write
 
     steps:
-      # 1. Checkout source code
+      # Checkout - v7
       - name: Checkout source code
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
 
-      # 2. Setup Java 17
+      # Setup Java - v6
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: corretto
           java-version: '17'
           cache: maven
 
-      # 3. Authenticate with SonarQube Cloud using OIDC
+      # SonarQube OIDC Authentication - v1
       - name: SonarQube Cloud Authentication
-        uses: SonarSource/sonarqube-auth-action@v1
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad
         id: sonar-auth
 
-      # 4. Build, test and execute SonarQube analysis
+      # Maven build and SonarQube analysis
       - name: Maven Build and SonarQube Analysis
         run: >
           mvn -B clean verify
@@ -55,4 +55,3 @@ jobs:
           -Dsonar.host.url=https://sonarcloud.io
           -Dsonar.organization=${{ steps.sonar-auth.outputs.organization }}
           -Dsonar.projectKey=${{ steps.sonar-auth.outputs.project-key }}
-
