@@ -78,7 +78,10 @@ jobs:
 
           COUNT=$(echo "$RESPONSE" | jq -r \
             '.component.measures[]? |
-             select(.metric == "new_code_smells") | .value')
+            select(.metric == "new_code_smells") |
+            .periods[]? |
+            select(.index == 1) |
+            .value')
 
           if ! [[ "$COUNT" =~ ^[0-9]+$ ]]; then
             echo "::error::Unable to retrieve new_code_smells metric."
