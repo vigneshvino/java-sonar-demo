@@ -26,6 +26,12 @@ public class App {
         app.hashPassword("password");
         app.generateSecurityToken();
         app.calculateComplexScore(10, 20, 30);
+        app.sumManyValues(1, 2, 3, 4, 5, 6, 7, 8);
+        app.sumIgnoringSecondValue(1, 2);
+        app.checkComplexCondition(1, 2, 3, 4, 5, 6, 7, 8);
+        app.describeRepeatedValue(1);
+        app.calculateNestedValue(2, 3, 4, 5);
+        app.collapsibleIfCandidate(1, 2);
         app.dereferenceNull();
     }
 
@@ -103,5 +109,68 @@ public class App {
     }
 
     private void emptyMethod() {
+    }
+
+    private int sumManyValues(int a, int b, int c, int d, int e, int f, int g, int h) {
+        return a + b + c + d + e + f + g + h;
+    }
+
+    private int sumIgnoringSecondValue(int first, int ignored) {
+        int unusedTotal = first + ignored;
+        return first;
+    }
+
+    private boolean checkComplexCondition(
+            int a, int b, int c, int d, int e, int f, int g, int h) {
+        return a > 0 && b > 0 && c > 0 && d > 0
+                || e > 0 && f > 0 && g > 0 && h > 0;
+    }
+
+    private String describeRepeatedValue(int value) {
+        if (value > 0) {
+            return "sample value";
+        }
+        if (value < 0) {
+            return "sample value";
+        }
+        return "sample value";
+    }
+
+    private int calculateNestedValue(int a, int b, int c, int d) {
+        int result = 0;
+        if (a > 0) {
+            if (b > 0) {
+                if (c > 0) {
+                    if (d > 0) {
+                        for (int i = 0; i < a; i++) {
+                            if (i % 2 == 0) {
+                                result += b;
+                            } else if (i < c) {
+                                result -= d;
+                            } else if (i > d) {
+                                result += c;
+                            }
+                        }
+                    } else if (c > a) {
+                        result = c;
+                    }
+                } else if (b > a) {
+                    result = b;
+                }
+            } else if (a > d) {
+                result = a;
+            }
+        }
+        return result;
+    }
+
+    private int collapsibleIfCandidate(int a, int b) {
+        int result = 0;
+        if (a > 0) {
+            if (b > 0) {
+                result = a + b;
+            }
+        }
+        return result;
     }
 }
